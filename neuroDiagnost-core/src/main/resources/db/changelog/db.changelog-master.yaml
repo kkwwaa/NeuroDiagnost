@@ -1,8 +1,0 @@
-databaseChangeLog:
-  - include:
-      file: NPA-24-init-schema.sql
-      relativeToChangelogFile: true
-
-  - include:
-      file: NPA-25-add-reference-data.sql
-      relativeToChangelogFile: true
