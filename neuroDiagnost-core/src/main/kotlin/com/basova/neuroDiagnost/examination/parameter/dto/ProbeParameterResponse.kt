@@ -12,54 +12,46 @@ data class ProbeParameterResponse(
         required = true
     )
     val parameterId: Long,
-
     @Schema(
         description = "Название параметра",
         example = "Количество ошибок",
         required = true
     )
     val name: String,
-
     @Schema(
         description = "Тип значения параметра",
         example = "NUMBER",
         required = true
     )
     val valueType: ParameterValueType,
-
     @Schema(
         description = "Направление интерпретации значения",
         example = "DIRECT",
         required = true
     )
     val direction: ParameterDirection,
-
     @Schema(
         description = "Минимально допустимое числовое значение",
-        example = "0",
+        example = "0"
     )
     val minValue: Double?,
-
     @Schema(
         description = "Максимально допустимое числовое значение",
         example = "10"
     )
     val maxValue: Double?,
-
     @Schema(
         description = "Вес параметра",
         example = "1.0",
         required = true
     )
     val weight: Double,
-
     @Schema(
         description = "Порядок параметра в пробе",
         example = "1",
         required = true
     )
     val sortOrder: Int,
-
     @Schema(
         description = "Допустимые варианты значения для параметра типа OPTION"
     )

@@ -11,7 +11,6 @@ import java.time.LocalDate
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Schema(description = "Данные для создания пациента")
 data class CreatePatientRequest(
-
     @field:Positive
     @Schema(
         description = "ID специалиста, которому принадлежит пациент",
@@ -19,7 +18,6 @@ data class CreatePatientRequest(
         required = true
     )
     val specialistId: Long,
-
     @field:NotBlank
     @field:Size(max = 255)
     @Schema(
@@ -28,7 +26,6 @@ data class CreatePatientRequest(
         required = true
     )
     val fullName: String,
-
     @field:PastOrPresent
     @Schema(
         description = "Дата рождения",
@@ -36,27 +33,23 @@ data class CreatePatientRequest(
         required = true
     )
     val birthDate: LocalDate?,
-
     @Schema(
         description = "Пол",
         example = "MALE"
     )
     val sex: Sex? = null,
-
     @field:Size(max = 255)
     @Schema(
         description = "ФИО родителя или законного представителя",
         example = "Иванова Анна Сергеевна"
     )
     val parentName: String? = null,
-
     @field:Size(max = 32)
     @Schema(
         description = "Телефон родителя",
         example = "+79991234567"
     )
     val phone: String? = null,
-
     @field:Size(max = 10000)
     @Schema(
         description = "Анамнез",
@@ -64,4 +57,3 @@ data class CreatePatientRequest(
     )
     val anamnesis: String? = null
 )
-

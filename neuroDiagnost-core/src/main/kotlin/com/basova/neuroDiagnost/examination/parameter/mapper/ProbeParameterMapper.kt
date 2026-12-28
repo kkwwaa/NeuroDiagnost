@@ -20,16 +20,16 @@ fun toResponse(
         maxValue = parameter.maxValue,
         weight = parameter.weight,
         sortOrder = probeParameter.sortOrder,
-        options = options.map {
-            toResponse(it)
-        }
+        options =
+            options.map {
+                toResponse(it)
+            }
     )
 }
 
-fun toResponse(option: ParameterOption): ParameterOptionResponse {
-    return ParameterOptionResponse(
+fun toResponse(option: ParameterOption): ParameterOptionResponse =
+    ParameterOptionResponse(
         optionId = requireNotNull(option.id),
         value = option.value,
         sortOrder = option.sortOrder
     )
-}

@@ -13,10 +13,8 @@ class Probe(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-
     @Column(nullable = false)
     var name: String,
-
     @Column(columnDefinition = "TEXT")
-    var instruction: String? = null,
+    var instruction: String? = null
 )

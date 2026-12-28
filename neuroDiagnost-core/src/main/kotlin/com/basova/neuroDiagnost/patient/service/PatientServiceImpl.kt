@@ -10,27 +10,28 @@ import com.basova.neuroDiagnost.patient.dto.UpdatePatientRequest
 import com.basova.neuroDiagnost.patient.entity.Patient
 import com.basova.neuroDiagnost.patient.mapper.toResponse
 import com.basova.neuroDiagnost.patient.repository.PatientRepository
-import org.springframework.transaction.annotation.Transactional
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class PatientServiceImpl(
     val patientRepository: PatientRepository,
     val userRepository: UserRepository
-): PatientService {
+) : PatientService {
     @Transactional
     override fun create(request: CreatePatientRequest): PatientResponse {
         val specialist = findSpecialistById(request.specialistId)
 
-        val patient = Patient(
-            specialist = specialist,
-            fullName = requireNotNull(request.fullName).trim(),
-            birthDate = requireNotNull(request.birthDate),
-            sex = request.sex,
-            parentName = request.parentName?.trim(),
-            phone = request.phone?.trim(),
-            anamnesis = request.anamnesis,
-        )
+        val patient =
+            Patient(
+                specialist = specialist,
+                fullName = requireNotNull(request.fullName).trim(),
+                birthDate = requireNotNull(request.birthDate),
+                sex = request.sex,
+                parentName = request.parentName?.trim(),
+                phone = request.phone?.trim(),
+                anamnesis = request.anamnesis
+            )
 
         val savedPatient = patientRepository.save(patient)
 
@@ -46,15 +47,19 @@ class PatientServiceImpl(
 
     @Transactional(readOnly = true)
     override fun findAllBySpecialistId(specialistId: Long): List<PatientResponse> {
-        val patients = patientRepository.findAllBySpecialistId(specialistId).map {
-            toResponse(it)
-        }
+        val patients =
+            patientRepository.findAllBySpecialistId(specialistId).map {
+                toResponse(it)
+            }
 
         return patients
     }
 
     @Transactional
-    override fun update(id: Long, request: UpdatePatientRequest): PatientResponse {
+    override fun update(
+        id: Long,
+        request: UpdatePatientRequest
+    ): PatientResponse {
         val patient = findPatientById(id)
 
         patient.fullName = request.fullName.trim()
@@ -74,17 +79,17 @@ class PatientServiceImpl(
         patientRepository.delete(patient)
     }
 
-    private fun findPatientById(id: Long): Patient {
-        return patientRepository.findById(id)
+    private fun findPatientById(id: Long): Patient =
+        patientRepository
+            .findById(id)
             .orElseThrow {
                 PatientNotFoundException(id)
             }
-    }
 
-    private fun findSpecialistById(id: Long): User {
-        return userRepository.findById(id)
+    private fun findSpecialistById(id: Long): User =
+        userRepository
+            .findById(id)
             .orElseThrow {
                 SpecialistNotFoundException(id)
             }
-    }
 }

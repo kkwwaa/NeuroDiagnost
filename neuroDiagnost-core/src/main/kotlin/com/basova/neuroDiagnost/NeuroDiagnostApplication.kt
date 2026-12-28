@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class NeuroDiagnostApplication
 
 fun main(args: Array<String>) {
-	runApplication<NeuroDiagnostApplication>(*args)
+    runApplication<NeuroDiagnostApplication>(*args)
 }

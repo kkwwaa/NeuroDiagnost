@@ -3,8 +3,8 @@ package com.basova.neuroDiagnost.examination.session.mapper
 import com.basova.neuroDiagnost.examination.session.dto.SessionProbeResponse
 import com.basova.neuroDiagnost.examination.session.entity.SessionProbe
 
-fun toResponse(sessionProbe: SessionProbe): SessionProbeResponse {
-    return SessionProbeResponse(
+fun toResponse(sessionProbe: SessionProbe): SessionProbeResponse =
+    SessionProbeResponse(
         probeId = requireNotNull(sessionProbe.probe.id),
         name = sessionProbe.probe.name,
         instruction = sessionProbe.probe.instruction,
@@ -14,4 +14,3 @@ fun toResponse(sessionProbe: SessionProbe): SessionProbeResponse {
         startedAt = sessionProbe.startedAt,
         completedAt = sessionProbe.completedAt
     )
-}

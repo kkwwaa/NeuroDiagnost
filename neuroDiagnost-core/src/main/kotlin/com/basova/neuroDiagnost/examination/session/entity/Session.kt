@@ -23,7 +23,6 @@ class Session(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
         name = "patient_id",
@@ -31,7 +30,6 @@ class Session(
         foreignKey = ForeignKey(name = "fk_sessions_patient")
     )
     var patient: Patient,
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
         name = "protocol_id",
@@ -39,11 +37,9 @@ class Session(
         foreignKey = ForeignKey(name = "fk_sessions_protocol")
     )
     var protocol: Protocol,
-
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     var status: SessionStatus,
-
     @Column(name = "examination_date", nullable = false)
     var examinationDate: LocalDate = LocalDate.now()
 )

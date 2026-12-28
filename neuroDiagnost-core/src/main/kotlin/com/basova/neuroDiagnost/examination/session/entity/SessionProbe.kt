@@ -22,7 +22,6 @@ class SessionProbe(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
         name = "session_id",
@@ -30,7 +29,6 @@ class SessionProbe(
         foreignKey = ForeignKey(name = "fk_session_probes_session")
     )
     var session: Session,
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
         name = "probe_id",
@@ -38,20 +36,15 @@ class SessionProbe(
         foreignKey = ForeignKey(name = "fk_session_probes_probe")
     )
     var probe: Probe,
-
     @Column(name = "sort_order", nullable = false)
     var sortOrder: Int,
-
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     var status: SessionProbeStatus,
-
     @Column(columnDefinition = "TEXT")
     var note: String? = null,
-
     @Column(name = "started_at")
     var startedAt: LocalDateTime? = null,
-
     @Column(name = "completed_at")
-    var completedAt: LocalDateTime? = null,
+    var completedAt: LocalDateTime? = null
 )

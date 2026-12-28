@@ -12,7 +12,10 @@ interface PatientController {
 
     fun findBySpecialistId(specialistId: Long): ResponseEntity<List<PatientResponse>>
 
-    fun update(id: Long, request: UpdatePatientRequest): ResponseEntity<PatientResponse>
+    fun update(
+        id: Long,
+        request: UpdatePatientRequest
+    ): ResponseEntity<PatientResponse>
 
     fun delete(id: Long): ResponseEntity<Void>
 }

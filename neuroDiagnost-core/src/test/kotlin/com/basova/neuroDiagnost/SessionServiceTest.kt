@@ -26,8 +26,7 @@ import org.junit.jupiter.api.Test
 import java.util.Optional
 import kotlin.random.Random
 
-class SessionServiceImplTest {
-
+class SessionServiceTest {
     private val sessionRepository = mockk<SessionRepository>()
     private val patientRepository = mockk<PatientRepository>()
     private val protocolRepository = mockk<ProtocolRepository>()
@@ -36,15 +35,16 @@ class SessionServiceImplTest {
     private val probeParameterRepository = mockk<ProbeParameterRepository>()
     private val parameterOptionRepository = mockk<ParameterOptionRepository>()
 
-    private val sessionService = SessionServiceImpl(
-        sessionRepository = sessionRepository,
-        patientRepository = patientRepository,
-        protocolRepository = protocolRepository,
-        protocolProbeRepository = protocolProbeRepository,
-        sessionProbeRepository = sessionProbeRepository,
-        probeParameterRepository = probeParameterRepository,
-        parameterOptionRepository = parameterOptionRepository
-    )
+    private val sessionService =
+        SessionServiceImpl(
+            sessionRepository = sessionRepository,
+            patientRepository = patientRepository,
+            protocolRepository = protocolRepository,
+            protocolProbeRepository = protocolProbeRepository,
+            sessionProbeRepository = sessionProbeRepository,
+            probeParameterRepository = probeParameterRepository,
+            parameterOptionRepository = parameterOptionRepository
+        )
 
     @Test
     fun `Возвращает параметры пробы с опциями`() {
@@ -59,44 +59,49 @@ class SessionServiceImplTest {
 
         val session = mockk<Session>()
 
-        val numberParameter = createParameter(
-            parameterId = numberParameterId,
-            type = ParameterValueType.NUMBER
-        )
-
-        val optionParameter = createParameter(
-            parameterId = optionParameterId,
-            type = ParameterValueType.OPTION
-        )
-
-        val probeParameters = listOf(
-            createProbeParameter(
-                parameter = numberParameter,
-                sortOrder = FIRST_SORT_ORDER
-            ),
-            createProbeParameter(
-                parameter = optionParameter,
-                sortOrder = SECOND_SORT_ORDER
+        val numberParameter =
+            createParameter(
+                parameterId = numberParameterId,
+                type = ParameterValueType.NUMBER
             )
-        )
 
-        val options = listOf(
-            createParameterOption(
-                optionId = firstOptionId,
-                parameter = optionParameter,
-                sortOrder = FIRST_SORT_ORDER
-            ),
-            createParameterOption(
-                optionId = secondOptionId,
-                parameter = optionParameter,
-                sortOrder = SECOND_SORT_ORDER
+        val optionParameter =
+            createParameter(
+                parameterId = optionParameterId,
+                type = ParameterValueType.OPTION
             )
-        )
 
-        val parameterIds = listOf(
-            numberParameterId,
-            optionParameterId
-        )
+        val probeParameters =
+            listOf(
+                createProbeParameter(
+                    parameter = numberParameter,
+                    sortOrder = FIRST_SORT_ORDER
+                ),
+                createProbeParameter(
+                    parameter = optionParameter,
+                    sortOrder = SECOND_SORT_ORDER
+                )
+            )
+
+        val options =
+            listOf(
+                createParameterOption(
+                    optionId = firstOptionId,
+                    parameter = optionParameter,
+                    sortOrder = FIRST_SORT_ORDER
+                ),
+                createParameterOption(
+                    optionId = secondOptionId,
+                    parameter = optionParameter,
+                    sortOrder = SECOND_SORT_ORDER
+                )
+            )
+
+        val parameterIds =
+            listOf(
+                numberParameterId,
+                optionParameterId
+            )
 
         every {
             sessionRepository.findById(sessionId)
@@ -267,13 +272,19 @@ class SessionServiceImplTest {
     ): Parameter {
         val parameter = mockk<Parameter>()
 
-        val minValue = if (type == ParameterValueType.NUMBER) {
-            DEFAULT_MIN_VALUE
-        } else { null }
+        val minValue =
+            if (type == ParameterValueType.NUMBER) {
+                DEFAULT_MIN_VALUE
+            } else {
+                null
+            }
 
-        val maxValue = if (type == ParameterValueType.NUMBER) {
-            DEFAULT_MAX_VALUE
-        } else { null }
+        val maxValue =
+            if (type == ParameterValueType.NUMBER) {
+                DEFAULT_MAX_VALUE
+            } else {
+                null
+            }
 
         every { parameter.id } returns parameterId
         every { parameter.name } returns DEFAULT_PARAMETER_NAME
@@ -313,9 +324,7 @@ class SessionServiceImplTest {
         return option
     }
 
-    private fun randomPositiveNumber(): Long {
-        return Random.nextLong(1, Long.MAX_VALUE)
-    }
+    private fun randomPositiveNumber(): Long = Random.nextLong(1, Long.MAX_VALUE)
 
     private companion object {
         const val DEFAULT_PARAMETER_NAME = "Тестовый параметр"

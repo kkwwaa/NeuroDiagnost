@@ -13,10 +13,8 @@ class Protocol(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-
     @Column(nullable = false)
     var name: String,
-
     @Column(columnDefinition = "TEXT")
-    var description: String? = null,
+    var description: String? = null
 )

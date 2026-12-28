@@ -8,49 +8,42 @@ import jakarta.validation.constraints.Size
 import java.time.LocalDate
 
 data class UpdatePatientRequest(
-
     @field:NotBlank
     @field:Size(max = 255)
     @Schema(
         description = "ФИО пациента",
         example = "Иванов Иван Иванович",
-        required = true,
+        required = true
     )
     val fullName: String,
-
     @field:PastOrPresent
     @Schema(
         description = "Дата рождения",
         example = "2018-05-12",
-        required = true,
+        required = true
     )
     val birthDate: LocalDate,
-
     @Schema(
         description = "Пол",
         example = "MALE"
     )
     val sex: Sex? = null,
-
     @field:Size(max = 255)
     @Schema(
         description = "ФИО родителя или законного представителя",
         example = "Иванова Анна Сергеевна"
     )
     val parentName: String? = null,
-
     @field:Size(max = 32)
     @Schema(
         description = "Телефон родителя",
         example = "+79991234567"
     )
     val phone: String? = null,
-
     @field:Size(max = 10000)
     @Schema(
         description = "Анамнез",
         example = "Особенности раннего развития..."
     )
     val anamnesis: String? = null
-) {
-}
+)
