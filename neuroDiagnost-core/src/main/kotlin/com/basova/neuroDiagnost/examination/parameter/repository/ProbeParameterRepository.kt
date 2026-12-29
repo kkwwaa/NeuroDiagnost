@@ -7,7 +7,6 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface ProbeParameterRepository : JpaRepository<ProbeParameter, Long> {
-
     @EntityGraph(attributePaths = ["parameter"])
     fun findAllByProbeIdOrderBySortOrder(probeId: Long): List<ProbeParameter>
 }

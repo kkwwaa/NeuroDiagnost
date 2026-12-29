@@ -12,14 +12,12 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 
-
 @Entity
 @Table(name = "protocol_probes")
-class ProtocolProbe (
+class ProtocolProbe(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
         name = "protocol_id",
@@ -27,7 +25,6 @@ class ProtocolProbe (
         foreignKey = ForeignKey(name = "fk_protocol_probes_protocol")
     )
     var protocol: Protocol,
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
         name = "probe_id",
@@ -35,7 +32,6 @@ class ProtocolProbe (
         foreignKey = ForeignKey(name = "fk_protocol_probes_probe")
     )
     var probe: Probe,
-
     @Column(name = "sort_order", nullable = false)
-    var sortOrder: Int,
+    var sortOrder: Int
 )

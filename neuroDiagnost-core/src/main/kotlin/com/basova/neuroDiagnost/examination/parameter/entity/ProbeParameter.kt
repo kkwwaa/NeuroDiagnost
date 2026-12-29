@@ -17,15 +17,12 @@ class ProbeParameter(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "probe_id", nullable = false)
     var probe: Probe,
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "parameter_id", nullable = false)
     var parameter: Parameter,
-
     @Column(name = "sort_order", nullable = false)
     var sortOrder: Int
 )

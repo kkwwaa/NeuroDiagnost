@@ -19,36 +19,26 @@ import java.time.LocalDateTime
 
 @Entity
 @Table(name = "patients")
-class Patient (
+class Patient(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "specialist_id", nullable = false, foreignKey = ForeignKey(name = "fk_patients_specialist"))
     var specialist: User,
-
     @Column(name = "full_name", nullable = false)
     var fullName: String,
-
     @Column(name = "birth_date", nullable = false)
     var birthDate: LocalDate,
-
     @Column
     @Enumerated(EnumType.STRING)
     var sex: Sex? = null,
-
     @Column(name = "parent_name")
     var parentName: String? = null,
-
     @Column
     var phone: String? = null,
-
     @Column(columnDefinition = "TEXT")
     var anamnesis: String? = null,
-
     @Column(name = "created_at", nullable = false)
-    val createdAt: LocalDateTime = LocalDateTime.now(),
-    )
-{
-}
+    val createdAt: LocalDateTime = LocalDateTime.now()
+)

@@ -1,5 +1,6 @@
 package com.basova.neuroDiagnost.examination.session.controller
 
+import com.basova.neuroDiagnost.examination.parameter.dto.ProbeParameterResponse
 import com.basova.neuroDiagnost.examination.session.dto.CreateSessionRequest
 import com.basova.neuroDiagnost.examination.session.dto.SessionProbeResponse
 import com.basova.neuroDiagnost.examination.session.dto.SessionResponse
@@ -16,15 +17,13 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import com.basova.neuroDiagnost.examination.parameter.dto.ProbeParameterResponse
 
 @RestController
 @RequestMapping("/api/v1/sessions")
 @Tag(name = "Sessions")
-class SessionControllerImpl (
+class SessionControllerImpl(
     private val sessionService: SessionService
 ) : SessionController {
-
     @PostMapping
     @ApiResponse(responseCode = "201", description = "Сессия создана")
     override fun create(
@@ -39,9 +38,7 @@ class SessionControllerImpl (
     override fun findById(
         @Parameter(description = "ID сессии", example = "1")
         @PathVariable id: Long
-    ): ResponseEntity<SessionResponse> {
-        return ResponseEntity.ok(sessionService.findById(id))
-    }
+    ): ResponseEntity<SessionResponse> = ResponseEntity.ok(sessionService.findById(id))
 
     @Operation(
         summary = "Получить пробы сессии",
@@ -67,7 +64,6 @@ class SessionControllerImpl (
     override fun findProbeParameters(
         @Parameter(description = "ID сессии", example = "1")
         @PathVariable sessionId: Long,
-
         @Parameter(description = "ID пробы", example = "1")
         @PathVariable probeId: Long
     ): ResponseEntity<List<ProbeParameterResponse>> {
@@ -75,5 +71,4 @@ class SessionControllerImpl (
 
         return ResponseEntity.ok(parameters)
     }
-
 }

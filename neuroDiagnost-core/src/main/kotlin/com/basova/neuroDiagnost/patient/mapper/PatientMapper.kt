@@ -3,8 +3,8 @@ package com.basova.neuroDiagnost.patient.mapper
 import com.basova.neuroDiagnost.patient.dto.PatientResponse
 import com.basova.neuroDiagnost.patient.entity.Patient
 
-fun toResponse(patient: Patient): PatientResponse {
-    return PatientResponse(
+fun toResponse(patient: Patient): PatientResponse =
+    PatientResponse(
         id = requireNotNull(patient.id),
         fullName = patient.fullName,
         birthDate = patient.birthDate,
@@ -15,4 +15,3 @@ fun toResponse(patient: Patient): PatientResponse {
         specialistId = requireNotNull(patient.specialist.id),
         createdAt = patient.createdAt
     )
-}

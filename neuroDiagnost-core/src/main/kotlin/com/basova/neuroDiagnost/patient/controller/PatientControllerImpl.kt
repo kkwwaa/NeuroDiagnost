@@ -22,9 +22,9 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/v1/patients")
 @Tag(name = "Patients", description = "CRUD для пациентов")
-class PatientControllerImpl (
+class PatientControllerImpl(
     private val patientService: PatientService
-): PatientController {
+) : PatientController {
     @PostMapping
     @ApiResponse(responseCode = "201", description = "Пациент создан")
     override fun create(
@@ -39,18 +39,14 @@ class PatientControllerImpl (
     override fun findById(
         @Parameter(description = "ID пациента", example = "1")
         @PathVariable id: Long
-    ): ResponseEntity<PatientResponse> {
-        return ResponseEntity.ok(patientService.findById(id))
-    }
+    ): ResponseEntity<PatientResponse> = ResponseEntity.ok(patientService.findById(id))
 
     @GetMapping
     @ApiResponse(responseCode = "200", description = "Пациенты специалиста получены")
     override fun findBySpecialistId(
         @Parameter(description = "ID специалиста", example = "1")
         @RequestParam specialistId: Long
-    ): ResponseEntity<List<PatientResponse>> {
-        return ResponseEntity.ok(patientService.findAllBySpecialistId(specialistId))
-    }
+    ): ResponseEntity<List<PatientResponse>> = ResponseEntity.ok(patientService.findAllBySpecialistId(specialistId))
 
     @PutMapping("/{id}")
     @ApiResponse(responseCode = "200", description = "Пациент обновлён")
@@ -58,13 +54,13 @@ class PatientControllerImpl (
         @Parameter(description = "ID пациента", example = "1")
         @PathVariable id: Long,
         @Valid @RequestBody request: UpdatePatientRequest
-    ): ResponseEntity<PatientResponse> {
-        return ResponseEntity.ok(patientService.update(id, request))
-    }
+    ): ResponseEntity<PatientResponse> = ResponseEntity.ok(patientService.update(id, request))
 
     @DeleteMapping("/{id}")
     @ApiResponse(responseCode = "204", description = "Пациент удалён")
-    override fun delete(@PathVariable id: Long): ResponseEntity<Void> {
+    override fun delete(
+        @PathVariable id: Long
+    ): ResponseEntity<Void> {
         patientService.delete(id)
         return ResponseEntity.noContent().build()
     }

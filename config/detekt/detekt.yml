@@ -1,0 +1,20 @@
+complexity:
+  LongParameterList:
+    allowedConstructorParameters: 10
+
+  LongMethod:
+    excludes:
+      - '**/test/**'
+
+naming:
+  FunctionNaming:
+    excludes:
+      - '**/test/**'
+
+style:
+  MagicNumber:
+    active: true
+    ignoreNumbers: ['-1', '0', '1', '2']
+    ignorePropertyDeclaration: true
+    ignoreLocalVariableDeclaration: true
+    ignoreConstantDeclaration: true

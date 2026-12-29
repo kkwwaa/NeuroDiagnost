@@ -6,8 +6,5 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface ParameterOptionRepository : JpaRepository<ParameterOption, Long> {
-
-    fun findAllByParameterIdInOrderByParameterIdAscSortOrderAsc(
-        parameterIds: Collection<Long>
-    ): List<ParameterOption>
+    fun findAllByParameterIdInOrderByParameterIdAscSortOrderAsc(parameterIds: Collection<Long>): List<ParameterOption>
 }

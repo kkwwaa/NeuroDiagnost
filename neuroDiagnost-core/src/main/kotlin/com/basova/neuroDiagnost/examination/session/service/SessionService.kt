@@ -6,11 +6,14 @@ import com.basova.neuroDiagnost.examination.session.dto.SessionProbeResponse
 import com.basova.neuroDiagnost.examination.session.dto.SessionResponse
 
 interface SessionService {
-    fun create( request: CreateSessionRequest) : SessionResponse
+    fun create(request: CreateSessionRequest): SessionResponse
 
     fun findById(sessionId: Long): SessionResponse
 
     fun findProbes(sessionId: Long): List<SessionProbeResponse>
 
-    fun findProbeParameters(sessionId: Long, probeId: Long): List<ProbeParameterResponse>
+    fun findProbeParameters(
+        sessionId: Long,
+        probeId: Long
+    ): List<ProbeParameterResponse>
 }

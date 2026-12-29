@@ -7,11 +7,14 @@ import com.basova.neuroDiagnost.examination.session.dto.SessionResponse
 import org.springframework.http.ResponseEntity
 
 interface SessionController {
-    fun create( request: CreateSessionRequest) : ResponseEntity<SessionResponse>
+    fun create(request: CreateSessionRequest): ResponseEntity<SessionResponse>
 
-    fun findById(id: Long) : ResponseEntity<SessionResponse>
+    fun findById(id: Long): ResponseEntity<SessionResponse>
 
-    fun findProbes(sessionId: Long) : ResponseEntity<List<SessionProbeResponse>>
+    fun findProbes(sessionId: Long): ResponseEntity<List<SessionProbeResponse>>
 
-    fun findProbeParameters(sessionId: Long, probeId: Long): ResponseEntity<List<ProbeParameterResponse>>
+    fun findProbeParameters(
+        sessionId: Long,
+        probeId: Long
+    ): ResponseEntity<List<ProbeParameterResponse>>
 }
