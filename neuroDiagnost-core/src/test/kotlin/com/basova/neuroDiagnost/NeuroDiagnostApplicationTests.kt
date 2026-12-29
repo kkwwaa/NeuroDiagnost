@@ -8,7 +8,6 @@ import org.springframework.context.annotation.Import
 @SpringBootTest
 @Import(TestcontainersConfig::class)
 class NeuroDiagnostApplicationTests {
-
     @Test
     @Suppress("EmptyFunctionBlock")
     fun contextLoads() {}

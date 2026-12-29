@@ -7,10 +7,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer
 
 @TestConfiguration(proxyBeanMethods = false)
 class TestcontainersConfig {
-
     @Bean
     @ServiceConnection
-    fun postgresContainer(): PostgreSQLContainer {
-        return PostgreSQLContainer("postgres:17")
-    }
+    fun postgresContainer(): PostgreSQLContainer = PostgreSQLContainer("postgres:17")
 }
