@@ -12,4 +12,9 @@ interface SessionProbeRepository : JpaRepository<SessionProbe, Long> {
         sessionId: Long,
         probeId: Long
     ): Boolean
+
+    fun findBySessionIdAndProbeId(
+        sessionId: Long,
+        probeId: Long
+    ): SessionProbe?
 }
