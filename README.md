@@ -94,6 +94,11 @@ Database is up to date, no changesets to execute
 ./gradlew ktlintCheck detekt
 ```
 
+Автоматическое исправление 
+```bash
+   ./gradlew :neuroDiagnost-core:ktlintFormat
+```
+
 ### Build & Tests
 
 Запуск unit- и integration-тестов:
