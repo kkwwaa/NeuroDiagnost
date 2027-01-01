@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface SessionRepository : JpaRepository<Session, Long> {
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     fun findForUpdateById(id: Long): Session?
 }

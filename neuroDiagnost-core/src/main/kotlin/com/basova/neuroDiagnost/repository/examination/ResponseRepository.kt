@@ -6,7 +6,6 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface ResponseRepository : JpaRepository<Response, Long> {
-
     fun findAllBySessionProbeIdAndParameterIdIn(
         sessionProbeId: Long,
         parameterIds: Collection<Long>

@@ -2,7 +2,6 @@ package com.basova.neuroDiagnost.common
 
 import com.basova.neuroDiagnost.common.exception.InvalidResponseException
 import com.basova.neuroDiagnost.common.exception.PatientNotFoundException
-import com.basova.neuroDiagnost.common.exception.ProbeAlreadyCompletedException
 import com.basova.neuroDiagnost.common.exception.ProbeNotInSessionException
 import com.basova.neuroDiagnost.common.exception.ProtocolNotFoundException
 import com.basova.neuroDiagnost.common.exception.SessionNotFoundException
@@ -89,58 +88,46 @@ class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidResponseException::class)
-    fun handleInvalidResponse(
-        exception: InvalidResponseException
-    ): ProblemDetail = ProblemDetail
-        .forStatusAndDetail(
-            HttpStatus.BAD_REQUEST,
-            exception.message ?: INVALID_RESPONSE
-        ).apply {
-            title = INVALID_RESPONSE
-        }
+    fun handleInvalidResponse(exception: InvalidResponseException): ProblemDetail =
+        ProblemDetail
+            .forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                exception.message ?: INVALID_RESPONSE
+            ).apply {
+                title = INVALID_RESPONSE
+            }
 
     @ExceptionHandler(SessionNotInProgressException::class)
-    fun handleSessionNotInProgress(
-        exception: SessionNotInProgressException
-    ): ProblemDetail = ProblemDetail
-        .forStatusAndDetail(
-            HttpStatus.CONFLICT,
-            exception.message ?: SESSION_NOT_IN_PROGRESS
-        ).apply {
-            title = SESSION_NOT_IN_PROGRESS
-        }
-
-    @ExceptionHandler(ProbeAlreadyCompletedException::class)
-    fun handleProbeAlreadyCompleted(
-        exception: ProbeAlreadyCompletedException
-    ): ProblemDetail = ProblemDetail
-        .forStatusAndDetail(
-            HttpStatus.CONFLICT,
-            exception.message ?: PROBE_ALREADY_COMPLETED
-        ).apply {
-            title = PROBE_ALREADY_COMPLETED
-        }
+    fun handleSessionNotInProgress(exception: SessionNotInProgressException): ProblemDetail =
+        ProblemDetail
+            .forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.message ?: SESSION_NOT_IN_PROGRESS
+            ).apply {
+                title = SESSION_NOT_IN_PROGRESS
+            }
 
     @ExceptionHandler(HandlerMethodValidationException::class)
-    fun handleMethodValidation(
-        exception: HandlerMethodValidationException
-    ): ProblemDetail {
+    fun handleMethodValidation(exception: HandlerMethodValidationException): ProblemDetail {
         if (exception.isForReturnValue) {
             return exception.body
         }
 
-        val fieldErrors = exception.beanResults
-            .flatMap { it.fieldErrors }
-            .associate { it.field to (it.defaultMessage ?: INVALID_VALUE) }
+        val fieldErrors =
+            exception.beanResults
+                .flatMap { it.fieldErrors }
+                .associate { it.field to (it.defaultMessage ?: INVALID_VALUE) }
 
-        val parameterErrors = exception.valueResults.associate {
-            val parameter = it.methodParameter
-            val name = parameter.parameterName ?: "arg${parameter.parameterIndex}"
-            val message = it.resolvableErrors.firstOrNull()?.defaultMessage
-                ?: INVALID_VALUE
+        val parameterErrors =
+            exception.valueResults.associate {
+                val parameter = it.methodParameter
+                val name = parameter.parameterName ?: "arg${parameter.parameterIndex}"
+                val message =
+                    it.resolvableErrors.firstOrNull()?.defaultMessage
+                        ?: INVALID_VALUE
 
-            name to message
-        }
+                name to message
+            }
 
         return ProblemDetail
             .forStatusAndDetail(
@@ -153,23 +140,23 @@ class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException::class)
-    fun handleMessageNotReadable(): ProblemDetail = ProblemDetail
-        .forStatusAndDetail(
-            HttpStatus.BAD_REQUEST,
-            INVALID_REQUEST_BODY
-        ).apply {
-            title = VALIDATION_ERROR
-        }
+    fun handleMessageNotReadable(): ProblemDetail =
+        ProblemDetail
+            .forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                INVALID_REQUEST_BODY
+            ).apply {
+                title = VALIDATION_ERROR
+            }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
-    fun handleTypeMismatch(
-        exception: MethodArgumentTypeMismatchException
-    ): ProblemDetail = ProblemDetail
-        .forStatusAndDetail(
-            HttpStatus.BAD_REQUEST,
-            REQUEST_VALIDATION_FAILED
-        ).apply {
-            title = VALIDATION_ERROR
-            setProperty(ERRORS, mapOf(exception.name to INVALID_VALUE))
-        }
+    fun handleTypeMismatch(exception: MethodArgumentTypeMismatchException): ProblemDetail =
+        ProblemDetail
+            .forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                REQUEST_VALIDATION_FAILED
+            ).apply {
+                title = VALIDATION_ERROR
+                setProperty(ERRORS, mapOf(exception.name to INVALID_VALUE))
+            }
 }

@@ -41,7 +41,7 @@ OpenAPI спецификация:
 
 Используется **PostgreSQL**.
 
-- Имя БД: `neuropsychology`
+- Имя БД: `neuroDiagnost`
 - Подключение настраивается в `application.yaml`
 
 ## 🧩 Liquibase

@@ -6,7 +6,6 @@ import com.basova.neuroDiagnost.common.NON_FINITE_NUMERIC_VALUE
 import com.basova.neuroDiagnost.common.NUMERIC_VALUE_EXPECTED
 import com.basova.neuroDiagnost.common.OPTION_ID_EXPECTED
 import com.basova.neuroDiagnost.common.exception.InvalidResponseException
-import com.basova.neuroDiagnost.common.exception.ProbeAlreadyCompletedException
 import com.basova.neuroDiagnost.common.exception.ProbeNotInSessionException
 import com.basova.neuroDiagnost.common.exception.SessionNotFoundException
 import com.basova.neuroDiagnost.common.exception.SessionNotInProgressException
@@ -39,19 +38,22 @@ class ResponseServiceImpl(
     private val parameterOptionRepository: ParameterOptionRepository,
     private val responseRepository: ResponseRepository
 ) : ResponseService {
-
     @Transactional
-    override fun submitResponses(sessionId: Long, probeId: Long, request: SubmitResponsesRequest
+    override fun submitResponses(
+        sessionId: Long,
+        probeId: Long,
+        request: SubmitResponsesRequest
     ) {
         val parameterIds = request.responses.map { it.parameterId }
         validateParameterIds(parameterIds)
 
         val sessionProbe = getEditableSessionProbe(sessionId, probeId)
 
-        val parametersById = probeParameterRepository
-            .findAllByProbeIdOrderBySortOrder(probeId)
-            .map { it.parameter }
-            .associateBy { requireNotNull(it.id) }
+        val parametersById =
+            probeParameterRepository
+                .findAllByProbeIdOrderBySortOrder(probeId)
+                .map { it.parameter }
+                .associateBy { requireNotNull(it.id) }
 
         val optionsById = loadOptions(request.responses)
 
@@ -62,27 +64,28 @@ class ResponseServiceImpl(
             optionsById = optionsById
         )
 
-        val existingResponsesByParameterId = responseRepository
-            .findAllBySessionProbeIdAndParameterIdIn(
-                requireNotNull(sessionProbe.id),
-                parameterIds
-            )
-            .associateBy { requireNotNull(it.parameter.id) }
+        val existingResponsesByParameterId =
+            responseRepository
+                .findAllBySessionProbeIdAndParameterIdIn(
+                    requireNotNull(sessionProbe.id),
+                    parameterIds
+                ).associateBy { requireNotNull(it.parameter.id) }
 
-        val responsesToSave = request.responses.map { response ->
-            val parameter = parametersById.getValue(response.parameterId)
-            val option = response.optionId?.let(optionsById::getValue)
+        val responsesToSave =
+            request.responses.map { response ->
+                val parameter = parametersById.getValue(response.parameterId)
+                val option = response.optionId?.let(optionsById::getValue)
 
-            existingResponsesByParameterId[response.parameterId]?.apply {
-                numericValue = response.numericValue
-                this.option = option
-            } ?: Response(
-                sessionProbe = sessionProbe,
-                parameter = parameter,
-                numericValue = response.numericValue,
-                option = option
-            )
-        }
+                existingResponsesByParameterId[response.parameterId]?.apply {
+                    numericValue = response.numericValue
+                    this.option = option
+                } ?: Response(
+                    sessionProbe = sessionProbe,
+                    parameter = parameter,
+                    numericValue = response.numericValue,
+                    option = option
+                )
+            }
 
         responseRepository.saveAll(responsesToSave)
     }
@@ -101,27 +104,27 @@ class ResponseServiceImpl(
         sessionId: Long,
         probeId: Long
     ): SessionProbe {
-        val session = sessionRepository.findForUpdateById(sessionId)
-            ?: throw SessionNotFoundException(sessionId)
+        lockAndCheckSession(sessionId)
 
-        if (session.status != SessionStatus.IN_PROGRESS) {
-            throw SessionNotInProgressException(sessionId)
-        }
-
-        val sessionProbe = sessionProbeRepository
-            .findBySessionIdAndProbeId(sessionId, probeId)
-            ?: throw ProbeNotInSessionException(sessionId, probeId)
-
-        if (sessionProbe.status == SessionProbeStatus.COMPLETED) {
-            throw ProbeAlreadyCompletedException(sessionId, probeId)
-        }
+        val sessionProbe =
+            sessionProbeRepository
+                .findBySessionIdAndProbeId(sessionId, probeId)
+                ?: throw ProbeNotInSessionException(sessionId, probeId)
 
         return sessionProbe
     }
 
-    private fun loadOptions(
-        responses: List<ParameterResponseRequest>
-    ): Map<Long, ParameterOption> {
+    private fun lockAndCheckSession(sessionId: Long) {
+        val session =
+            sessionRepository.findForUpdateById(sessionId)
+                ?: throw SessionNotFoundException(sessionId)
+
+        if (session.status != SessionStatus.IN_PROGRESS) {
+            throw SessionNotInProgressException(sessionId)
+        }
+    }
+
+    private fun loadOptions(responses: List<ParameterResponseRequest>): Map<Long, ParameterOption> {
         val optionIds = responses.mapNotNull { it.optionId }.distinct()
 
         if (optionIds.isEmpty()) {
@@ -140,18 +143,21 @@ class ResponseServiceImpl(
         optionsById: Map<Long, ParameterOption>
     ) {
         responses.forEach { response ->
-            val parameter = parametersById[response.parameterId]
-                ?: rejectResponse(
-                    response.parameterId,
-                    parameterNotInProbe(probeId)
-                )
+            val parameter =
+                parametersById[response.parameterId]
+                    ?: rejectResponse(
+                        response.parameterId,
+                        parameterNotInProbe(probeId)
+                    )
 
             when (parameter.valueType) {
-                ParameterValueType.NUMBER ->
+                ParameterValueType.NUMBER -> {
                     validateNumericResponse(response, parameter)
+                }
 
-                ParameterValueType.OPTION ->
+                ParameterValueType.OPTION -> {
                     validateOptionResponse(response, parameter, optionsById)
+                }
             }
         }
     }
@@ -173,10 +179,10 @@ class ResponseServiceImpl(
         val minValue = parameter.minValue
         val maxValue = parameter.maxValue
 
-        if (
-            (minValue != null && numericValue < minValue) ||
-            (maxValue != null && numericValue > maxValue)
-        ) {
+        val belowMinimum = minValue != null && numericValue < minValue
+        val aboveMaximum = maxValue != null && numericValue > maxValue
+
+        if (belowMinimum || aboveMaximum) {
             rejectResponse(
                 response.parameterId,
                 numericValueOutOfRange(minValue, maxValue)
@@ -205,9 +211,8 @@ class ResponseServiceImpl(
     private fun rejectResponse(
         parameterId: Long,
         reason: String
-    ): Nothing {
+    ): Nothing =
         throw InvalidResponseException(
             invalidParameterResponse(parameterId, reason)
         )
-    }
 }

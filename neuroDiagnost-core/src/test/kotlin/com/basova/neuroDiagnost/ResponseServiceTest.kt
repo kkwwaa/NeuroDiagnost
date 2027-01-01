@@ -1,7 +1,6 @@
 package com.basova.neuroDiagnost
 
 import com.basova.neuroDiagnost.common.exception.InvalidResponseException
-import com.basova.neuroDiagnost.common.exception.ProbeAlreadyCompletedException
 import com.basova.neuroDiagnost.common.exception.ProbeNotInSessionException
 import com.basova.neuroDiagnost.common.exception.SessionNotFoundException
 import com.basova.neuroDiagnost.common.exception.SessionNotInProgressException
@@ -39,20 +38,20 @@ import org.junit.jupiter.params.provider.ValueSource
 import kotlin.random.Random
 
 class ResponseServiceTest {
-
     private val sessionRepository = mockk<SessionRepository>()
     private val sessionProbeRepository = mockk<SessionProbeRepository>()
     private val probeParameterRepository = mockk<ProbeParameterRepository>()
     private val parameterOptionRepository = mockk<ParameterOptionRepository>()
     private val responseRepository = mockk<ResponseRepository>()
 
-    private val responseService = ResponseServiceImpl(
-        sessionRepository = sessionRepository,
-        sessionProbeRepository = sessionProbeRepository,
-        probeParameterRepository = probeParameterRepository,
-        parameterOptionRepository = parameterOptionRepository,
-        responseRepository = responseRepository
-    )
+    private val responseService =
+        ResponseServiceImpl(
+            sessionRepository = sessionRepository,
+            sessionProbeRepository = sessionProbeRepository,
+            probeParameterRepository = probeParameterRepository,
+            parameterOptionRepository = parameterOptionRepository,
+            responseRepository = responseRepository
+        )
 
     private val sessionId = randomPositiveNumber()
     private val probeId = randomPositiveNumber()
@@ -64,25 +63,28 @@ class ResponseServiceTest {
     private val session = mockk<Session>()
     private val sessionProbe = mockk<SessionProbe>()
 
-    private val numberParameter = createParameter(
-        id = numberParameterId,
-        type = ParameterValueType.NUMBER,
-        minValue = MIN_VALUE,
-        maxValue = MAX_VALUE
-    )
+    private val numberParameter =
+        createParameter(
+            id = numberParameterId,
+            type = ParameterValueType.NUMBER,
+            minValue = MIN_VALUE,
+            maxValue = MAX_VALUE
+        )
 
-    private val optionParameter = createParameter(
-        id = optionParameterId,
-        type = ParameterValueType.OPTION
-    )
+    private val optionParameter =
+        createParameter(
+            id = optionParameterId,
+            type = ParameterValueType.OPTION
+        )
 
-    private val option = ParameterOption(
-        id = optionId,
-        parameter = optionParameter,
-        value = "Тестовый вариант",
-        score = OPTION_SCORE,
-        sortOrder = FIRST_SORT_ORDER
-    )
+    private val option =
+        ParameterOption(
+            id = optionId,
+            parameter = optionParameter,
+            value = "Тестовый вариант",
+            score = OPTION_SCORE,
+            sortOrder = FIRST_SORT_ORDER
+        )
 
     @Test
     fun `Сохраняет числовой ответ и ответ с вариантом`() {
@@ -103,9 +105,10 @@ class ResponseServiceTest {
             optionResponse()
         )
 
-        val responses = savedResponses.captured.associateBy {
-            it.parameter.id
-        }
+        val responses =
+            savedResponses.captured.associateBy {
+                it.parameter.id
+            }
 
         assertEquals(
             setOf(numberParameterId, optionParameterId),
@@ -145,12 +148,13 @@ class ResponseServiceTest {
     fun `Обновляет существующий числовой ответ`() {
         prepareValidContext(numberParameter)
 
-        val existingResponse = Response(
-            id = randomPositiveNumber(),
-            sessionProbe = sessionProbe,
-            parameter = numberParameter,
-            numericValue = INITIAL_NUMERIC_VALUE
-        )
+        val existingResponse =
+            Response(
+                id = randomPositiveNumber(),
+                sessionProbe = sessionProbe,
+                parameter = numberParameter,
+                numericValue = INITIAL_NUMERIC_VALUE
+            )
 
         prepareExistingResponses(
             listOf(numberParameterId),
@@ -180,20 +184,22 @@ class ResponseServiceTest {
     fun `Обновляет существующий ответ с вариантом`() {
         prepareValidContext(optionParameter)
 
-        val previousOption = ParameterOption(
-            id = randomPositiveNumber(),
-            parameter = optionParameter,
-            value = "Предыдущий вариант",
-            score = OPTION_SCORE,
-            sortOrder = SECOND_SORT_ORDER
-        )
+        val previousOption =
+            ParameterOption(
+                id = randomPositiveNumber(),
+                parameter = optionParameter,
+                value = "Предыдущий вариант",
+                score = OPTION_SCORE,
+                sortOrder = SECOND_SORT_ORDER
+            )
 
-        val existingResponse = Response(
-            id = randomPositiveNumber(),
-            sessionProbe = sessionProbe,
-            parameter = optionParameter,
-            option = previousOption
-        )
+        val existingResponse =
+            Response(
+                id = randomPositiveNumber(),
+                sessionProbe = sessionProbe,
+                parameter = optionParameter,
+                option = previousOption
+            )
 
         every {
             parameterOptionRepository.findAllById(listOf(optionId))
@@ -223,12 +229,13 @@ class ResponseServiceTest {
     fun `Обновляет существующий ответ и создает новый в одном запросе`() {
         prepareValidContext(numberParameter, optionParameter)
 
-        val existingResponse = Response(
-            id = randomPositiveNumber(),
-            sessionProbe = sessionProbe,
-            parameter = numberParameter,
-            numericValue = INITIAL_NUMERIC_VALUE
-        )
+        val existingResponse =
+            Response(
+                id = randomPositiveNumber(),
+                sessionProbe = sessionProbe,
+                parameter = numberParameter,
+                numericValue = INITIAL_NUMERIC_VALUE
+            )
 
         every {
             parameterOptionRepository.findAllById(listOf(optionId))
@@ -243,9 +250,10 @@ class ResponseServiceTest {
 
         submit(numericResponse(), optionResponse())
 
-        val responses = savedResponses.captured.associateBy {
-            it.parameter.id
-        }
+        val responses =
+            savedResponses.captured.associateBy {
+                it.parameter.id
+            }
 
         val updated = responses.getValue(numberParameterId)
         val created = responses.getValue(optionParameterId)
@@ -348,21 +356,6 @@ class ResponseServiceTest {
     }
 
     @Test
-    fun `Не сохраняет ответы завершенной пробы`() {
-        prepareSessionProbe(SessionProbeStatus.COMPLETED)
-
-        assertThrows(ProbeAlreadyCompletedException::class.java) {
-            submit(numericResponse())
-        }
-
-        verify(exactly = 0) {
-            probeParameterRepository.findAllByProbeIdOrderBySortOrder(any())
-        }
-
-        verifyNoResponsePersistence()
-    }
-
-    @Test
     fun `Не сохраняет ответ на параметр другой пробы`() {
         prepareValidContext(optionParameter)
 
@@ -391,11 +384,12 @@ class ResponseServiceTest {
             } returns listOf(option)
         }
 
-        val response = ParameterResponseRequest(
-            parameterId = numberParameterId,
-            numericValue = VALID_NUMERIC_VALUE.takeIf { hasNumericValue },
-            optionId = optionId.takeIf { hasOptionId }
-        )
+        val response =
+            ParameterResponseRequest(
+                parameterId = numberParameterId,
+                numericValue = VALID_NUMERIC_VALUE.takeIf { hasNumericValue },
+                optionId = optionId.takeIf { hasOptionId }
+            )
 
         assertThrows(InvalidResponseException::class.java) {
             submit(response)
@@ -446,11 +440,12 @@ class ResponseServiceTest {
 
     @Test
     fun `Принимает числовое значение при отсутствии нижней границы`() {
-        val parameter = createParameter(
-            id = numberParameterId,
-            type = ParameterValueType.NUMBER,
-            maxValue = MAX_VALUE
-        )
+        val parameter =
+            createParameter(
+                id = numberParameterId,
+                type = ParameterValueType.NUMBER,
+                maxValue = MAX_VALUE
+            )
 
         prepareValidContext(parameter)
         prepareExistingResponses(listOf(numberParameterId))
@@ -483,11 +478,12 @@ class ResponseServiceTest {
             } returns listOf(option)
         }
 
-        val response = ParameterResponseRequest(
-            parameterId = optionParameterId,
-            numericValue = VALID_NUMERIC_VALUE.takeIf { hasNumericValue },
-            optionId = optionId.takeIf { hasOptionId }
-        )
+        val response =
+            ParameterResponseRequest(
+                parameterId = optionParameterId,
+                numericValue = VALID_NUMERIC_VALUE.takeIf { hasNumericValue },
+                optionId = optionId.takeIf { hasOptionId }
+            )
 
         assertThrows(InvalidResponseException::class.java) {
             submit(response)
@@ -515,18 +511,20 @@ class ResponseServiceTest {
     fun `Отклоняет вариант принадлежащий другому параметру`() {
         prepareValidContext(optionParameter)
 
-        val otherOptionParameter = createParameter(
-            id = randomPositiveNumber(),
-            type = ParameterValueType.OPTION
-        )
+        val otherOptionParameter =
+            createParameter(
+                id = randomPositiveNumber(),
+                type = ParameterValueType.OPTION
+            )
 
-        val otherOption = ParameterOption(
-            id = optionId,
-            parameter = otherOptionParameter,
-            value = "Чужой вариант",
-            score = OPTION_SCORE,
-            sortOrder = FIRST_SORT_ORDER
-        )
+        val otherOption =
+            ParameterOption(
+                id = optionId,
+                parameter = otherOptionParameter,
+                value = "Чужой вариант",
+                score = OPTION_SCORE,
+                sortOrder = FIRST_SORT_ORDER
+            )
 
         every {
             parameterOptionRepository.findAllById(listOf(optionId))
@@ -562,17 +560,17 @@ class ResponseServiceTest {
         )
     }
 
-    private fun numericResponse(
-        value: Double = VALID_NUMERIC_VALUE
-    ) = ParameterResponseRequest(
-        parameterId = numberParameterId,
-        numericValue = value
-    )
+    private fun numericResponse(value: Double = VALID_NUMERIC_VALUE) =
+        ParameterResponseRequest(
+            parameterId = numberParameterId,
+            numericValue = value
+        )
 
-    private fun optionResponse() = ParameterResponseRequest(
-        parameterId = optionParameterId,
-        optionId = optionId
-    )
+    private fun optionResponse() =
+        ParameterResponseRequest(
+            parameterId = optionParameterId,
+            optionId = optionId
+        )
 
     private fun prepareSession() {
         every {
@@ -584,9 +582,7 @@ class ResponseServiceTest {
         } returns SessionStatus.IN_PROGRESS
     }
 
-    private fun prepareSessionProbe(
-        status: SessionProbeStatus = SessionProbeStatus.NOT_STARTED
-    ) {
+    private fun prepareSessionProbe(status: SessionProbeStatus = SessionProbeStatus.NOT_STARTED) {
         prepareSession()
 
         every {
@@ -603,15 +599,16 @@ class ResponseServiceTest {
     private fun prepareValidContext(vararg parameters: Parameter) {
         prepareSessionProbe()
 
-        val probeParameters = parameters.map { parameter ->
-            val probeParameter = mockk<ProbeParameter>()
+        val probeParameters =
+            parameters.map { parameter ->
+                val probeParameter = mockk<ProbeParameter>()
 
-            every {
-                probeParameter.parameter
-            } returns parameter
+                every {
+                    probeParameter.parameter
+                } returns parameter
 
-            probeParameter
-        }
+                probeParameter
+            }
 
         every {
             probeParameterRepository.findAllByProbeIdOrderBySortOrder(probeId)
@@ -666,8 +663,7 @@ class ResponseServiceTest {
         maxValue = maxValue
     )
 
-    private fun randomPositiveNumber() =
-        Random.nextLong(1, Long.MAX_VALUE)
+    private fun randomPositiveNumber() = Random.nextLong(1, Long.MAX_VALUE)
 
     companion object {
         private const val MIN_VALUE = 0.0

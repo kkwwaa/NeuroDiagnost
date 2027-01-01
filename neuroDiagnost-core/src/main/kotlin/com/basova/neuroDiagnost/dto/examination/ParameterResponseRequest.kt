@@ -14,13 +14,11 @@ data class ParameterResponseRequest(
         required = true
     )
     val parameterId: Long,
-
     @Schema(
         description = "Числовое значение для параметра типа NUMBER",
         example = "5.0"
     )
     val numericValue: Double? = null,
-
     @field:Positive
     @Schema(
         description = "ID выбранного варианта для параметра типа OPTION",

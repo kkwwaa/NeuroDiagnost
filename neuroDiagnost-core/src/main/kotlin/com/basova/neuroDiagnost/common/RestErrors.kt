@@ -31,23 +31,28 @@ fun protocolNotFound(id: Long) = "Protocol with id=$id not found"
 
 fun sessionNotFound(id: Long) = "Session with id=$id not found"
 
-fun probeNotInSession(sessionId: Long, probeId: Long) =
-    "Probe with id=$probeId not in session with id=$sessionId"
+fun probeNotInSession(
+    sessionId: Long,
+    probeId: Long
+) = "Probe with id=$probeId not in session with id=$sessionId"
 
-fun sessionNotInProgress(sessionId: Long) =
-    "Session with id=$sessionId is not in progress"
+fun sessionNotInProgress(sessionId: Long) = "Session with id=$sessionId is not in progress"
 
-fun probeAlreadyCompleted(sessionId: Long, probeId: Long) =
-    "Probe with id=$probeId in session with id=$sessionId is already completed"
+fun probeAlreadyCompleted(
+    sessionId: Long,
+    probeId: Long
+) = "Probe with id=$probeId in session with id=$sessionId is already completed"
 
-fun invalidParameterResponse(parameterId: Long, reason: String) =
-    "Invalid response for parameter with id=$parameterId: $reason"
+fun invalidParameterResponse(
+    parameterId: Long,
+    reason: String
+) = "Invalid response for parameter with id=$parameterId: $reason"
 
-fun parameterNotInProbe(probeId: Long) =
-    "Parameter does not belong to probe with id=$probeId"
+fun parameterNotInProbe(probeId: Long) = "Parameter does not belong to probe with id=$probeId"
 
-fun numericValueOutOfRange(minValue: Double?, maxValue: Double?) =
-    "Numeric value is outside the allowed range (min=$minValue, max=$maxValue)"
+fun numericValueOutOfRange(
+    minValue: Double?,
+    maxValue: Double?
+) = "Numeric value is outside the allowed range (min=$minValue, max=$maxValue)"
 
-fun invalidOption(optionId: Long) =
-    "Option with id=$optionId does not exist or does not belong to the parameter"
+fun invalidOption(optionId: Long) = "Option with id=$optionId does not exist or does not belong to the parameter"
