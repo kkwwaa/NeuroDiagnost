@@ -1,8 +1,8 @@
 package com.basova.neuroDiagnost
 
 import com.basova.neuroDiagnost.config.TestcontainersConfig
-import com.basova.neuroDiagnost.examination.parameter.repository.ParameterOptionRepository
-import com.basova.neuroDiagnost.examination.parameter.repository.ProbeParameterRepository
+import com.basova.neuroDiagnost.repository.examination.ParameterOptionRepository
+import com.basova.neuroDiagnost.repository.examination.ProbeParameterRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
