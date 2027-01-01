@@ -10,6 +10,7 @@ const val PROBE_NOT_IN_SESSION = "Probe not in session"
 const val VALIDATION_ERROR = "Validation error"
 const val REQUEST_VALIDATION_FAILED = "Request validation failed"
 const val INVALID_VALUE = "Invalid value"
+const val INVALID_REQUEST_BODY = "Invalid request body"
 
 const val INVALID_RESPONSE = "Invalid response"
 const val SESSION_NOT_IN_PROGRESS = "Session is not in progress"

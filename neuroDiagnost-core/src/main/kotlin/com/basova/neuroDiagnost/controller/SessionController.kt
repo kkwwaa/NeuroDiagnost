@@ -4,6 +4,7 @@ import com.basova.neuroDiagnost.dto.examination.CreateSessionRequest
 import com.basova.neuroDiagnost.dto.examination.ProbeParameterResponse
 import com.basova.neuroDiagnost.dto.examination.SessionProbeResponse
 import com.basova.neuroDiagnost.dto.examination.SessionResponse
+import com.basova.neuroDiagnost.dto.examination.SubmitResponsesRequest
 import org.springframework.http.ResponseEntity
 
 interface SessionController {
@@ -17,4 +18,10 @@ interface SessionController {
         sessionId: Long,
         probeId: Long
     ): ResponseEntity<List<ProbeParameterResponse>>
+
+    fun submitResponses(
+        sessionId: Long,
+        probeId: Long,
+        request: SubmitResponsesRequest
+    ): ResponseEntity<Void>
 }

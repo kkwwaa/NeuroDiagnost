@@ -4,6 +4,8 @@ import com.basova.neuroDiagnost.dto.examination.CreateSessionRequest
 import com.basova.neuroDiagnost.dto.examination.ProbeParameterResponse
 import com.basova.neuroDiagnost.dto.examination.SessionProbeResponse
 import com.basova.neuroDiagnost.dto.examination.SessionResponse
+import com.basova.neuroDiagnost.dto.examination.SubmitResponsesRequest
+import com.basova.neuroDiagnost.service.ResponseService
 import com.basova.neuroDiagnost.service.SessionService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -22,7 +24,8 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/v1/sessions")
 @Tag(name = "Sessions")
 class SessionControllerImpl(
-    private val sessionService: SessionService
+    private val sessionService: SessionService,
+    private val responseService: ResponseService
 ) : SessionController {
     @PostMapping
     @ApiResponse(responseCode = "201", description = "Сессия создана")
@@ -70,5 +73,29 @@ class SessionControllerImpl(
         val parameters = sessionService.findProbeParameters(sessionId, probeId)
 
         return ResponseEntity.ok(parameters)
+    }
+
+    @Operation(
+        summary = "Сохранить ответы на параметры пробы",
+        description = """
+        Сохраняет переданные ответы на параметры указанной пробы.
+        Существующие ответы обновляются, новые создаются.
+        Непереданные ответы остаются без изменений.
+    """
+    )
+    @PostMapping("/{sessionId}/probes/{probeId}/responses")
+    @ApiResponse(
+        responseCode = "204",
+        description = "Ответы успешно сохранены"
+    )
+    override fun submitResponses(
+        @Parameter(description = "ID сессии", example = "1")
+        @PathVariable sessionId: Long,
+        @Parameter(description = "ID пробы", example = "1")
+        @PathVariable probeId: Long,
+        @Valid @RequestBody request: SubmitResponsesRequest
+    ): ResponseEntity<Void> {
+        responseService.submitResponses(sessionId, probeId, request)
+        return ResponseEntity.noContent().build()
     }
 }
